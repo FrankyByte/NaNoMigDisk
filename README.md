@@ -58,7 +58,7 @@ Den Kopf bewegt die Firmware mit 4 ms pro Spur, der Greaseweazle selbst ist ab W
 
 ## Weboberfläche
 
-Auf dem Pico 2 W läuft die Weboberfläche von Jens aus OWL (aus seinem Projekt [tastatur-amiga](https://github.com/Jensausowl/tastatur-amiga)). Sobald die Companion im WLAN ist, zeigt sie ihre IP-Adresse kurz auf dem Bildschirm, die gibst du im Browser ein. In der Kopfzeile steht "Greaseweazle Version by FrankyByte vB8". Im Kasten "Echtes Diskettenlaufwerk (Greaseweazle)" stellst du dieselben Werte ein wie im Menü, dazu das Vorauslesen. Über "Laden" bei `greaseweazle.adf` bekommst du nebenbei eine ADF-Kopie der Diskette.
+Auf dem Pico 2 W läuft die Weboberfläche von Jens aus OWL (aus seinem Projekt [tastatur-amiga](https://github.com/Jensausowl/tastatur-amiga)). Die IP-Adresse steht im Companion-Menü (Shift + F12) im Eintrag "IP: ..." (ab vB9), die gibst du im Browser ein. In der Kopfzeile steht "Greaseweazle Version by FrankyByte vB8". Im Kasten "Echtes Diskettenlaufwerk (Greaseweazle)" stellst du dieselben Werte ein wie im Menü, dazu das Vorauslesen. Über "Laden" bei `greaseweazle.adf` bekommst du nebenbei eine ADF-Kopie der Diskette.
 
 ## Grenzen
 
