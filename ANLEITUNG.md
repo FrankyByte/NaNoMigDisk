@@ -1,6 +1,6 @@
 # NaNoMigDisk: die Menüs
 
-Echtes Diskettenlaufwerk am NanoMig, FPGA-Companion mit Greaseweazle-Erweiterung von FrankyByte, Stand vB9 (Pico 2 W)
+Echtes Diskettenlaufwerk am NanoMig, FPGA-Companion mit Greaseweazle-Erweiterung von FrankyByte, Stand vB8 (Pico 2 W)
 
 Mit dieser Firmware hängt ein echtes 3,5-Zoll-Laufwerk über einen Greaseweazle V4.1 am NanoMig auf dem Tang Nano 20K. Für den Amiga ist das ein ganz normales Laufwerk: Diskette rein, und das Icon erscheint auf der Workbench. Diese Seite beschreibt alles, was sich dafür einstellen lässt, im Menü auf dem Bildschirm und im Browser.
 
@@ -14,15 +14,21 @@ Mit dieser Firmware hängt ein echtes 3,5-Zoll-Laufwerk über einen Greaseweazle
 
 ## Das Menü "Companion"
 
-Nach Shift + F12 siehst du fünf Einträge.
+Nach Shift + F12 siehst du vier Einträge.
+
+![Companion-Menü nach Shift + F12](bilder/menue_companion.png)
+
+*Das Companion-Menü nach Shift + F12.*
 
 ### About
 
 Zeigt, welche Software läuft. Oben steht die Companion:
 
-- Die Versionsnummer der Companion, zum Beispiel `v1.4.37-37-g2fd6c16-dirty`. Das heißt: aufgebaut auf dem Release v1.4.37, 37 Änderungen später, Stand 2fd6c16 des FPGA-Companion-Projekts. "dirty" steht für eigene Änderungen, hier die Greaseweazle-Erweiterung. Diese Nummer bleibt bei allen NaNoMigDisk-Versionen gleich.
-- Darunter die NaNoMigDisk-Version, zum Beispiel "FrankyByte GW vB9". Daran erkennst du, welche Fassung drauf ist. Ältere Fassungen bis vB8 zeigen diese Zeile noch nicht.
-- Die IP-Adresse der Companion im WLAN, zum Beispiel "IP: 192.168.178.57". Ohne WLAN steht dort "IP: no network".
+![About mit Version v1.4.37-37-g2fd6c16-dirty](bilder/menue_about.png)
+
+*About: "dirty" am Ende zeigt, dass die Greaseweazle-Firmware drauf ist.*
+
+- Die Versionsnummer, zum Beispiel `v1.4.37-37-g2fd6c16-dirty`. Das heißt: aufgebaut auf dem Release v1.4.37, 37 Änderungen später, Stand 2fd6c16 des FPGA-Companion-Projekts. "dirty" steht für eigene Änderungen, hier die Greaseweazle-Erweiterung. An diesem Wort erkennst du, dass die richtige Firmware drauf ist.
 - Das Board, für das sie gebaut ist (Pico2, Pico2-W) und die Version des Pico SDK.
 
 Mit Pfeil runter scrollst du weiter. Unter "Core" stehen Name und Version des NanoMig-Kerns, der gerade im FPGA läuft. Diese Angaben braucht man, wenn man einen Fehler meldet.
@@ -30,12 +36,6 @@ Mit Pfeil runter scrollst du weiter. Unter "Core" stehen Name und Version des Na
 ### Floppy Drive (Greaseweazle)
 
 Die Seite für das echte Laufwerk. Sie ist weiter unten ausführlich beschrieben.
-
-### IP: ...
-
-Der dritte Eintrag zeigt die IP-Adresse der Companion, zum Beispiel "IP: 192.168.178.57". Diese Adresse gibst du im Browser ein, um die Weboberfläche zu öffnen. Ist die Companion nicht im WLAN, steht dort "IP: no network". Drückst du Enter, erscheint die Adresse noch einmal groß als Meldung für 5 Sekunden.
-
-Die Adresse vergibt dein Router. Sie kann sich nach dem Einschalten ändern. Dann steht hier einfach die neue.
 
 ### Load Core from USB
 
@@ -49,7 +49,11 @@ Sucht 10 Sekunden lang nach Bluetooth-Geräten. Angenommen werden Joysticks, Gam
 
 ## Die Seite "Floppy Drive"
 
-In der Kopfzeile steht "Floppy Drive" mit der NaNoMigDisk-Version, zum Beispiel "Floppy Drive vB9". Darunter sind vier Einstellungen und darunter eine Statuszeile. Alle Einstellungen speichert die Companion in der Datei `greaseweazle.cfg` auf der SD-Karte, sie bleiben also nach dem Ausschalten erhalten.
+Hier sind vier Einstellungen und darunter eine Statuszeile. Alle Einstellungen speichert die Companion in der Datei `greaseweazle.cfg` auf der SD-Karte, sie bleiben also nach dem Ausschalten erhalten.
+
+![Seite Floppy Drive mit Drive DF0, Disk change Motor, Floppy Boot ON, Drive type PC (straight)](bilder/menue_floppy_drive.png)
+
+*Die Seite "Floppy Drive". Unten die Statuszeile, hier "GW V1.6 found".*
 
 ### Drive
 
@@ -130,9 +134,13 @@ Die unterste Zeile zeigt, was gerade passiert:
 
 ## Im Browser
 
-Auf dem Pico 2 W läuft zusätzlich die Weboberfläche von Jens aus OWL. Sobald die Companion im WLAN ist, zeigt sie ihre IP-Adresse kurz auf dem Bildschirm an. Ab vB9 steht sie außerdem dauerhaft im Companion-Menü (Shift + F12) im Eintrag "IP: ...". Diese Adresse gibst du im Browser ein, zum Beispiel `http://192.168.178.57`. Oben auf der Seite steht "Greaseweazle Version by FrankyByte" mit der Versionsnummer. Daran erkennst du, dass die Firmware mit dem Laufwerk drauf ist.
+Auf dem Pico 2 W läuft zusätzlich die Weboberfläche von Jens aus OWL. Sobald die Companion im WLAN ist, zeigt sie ihre IP-Adresse kurz auf dem Bildschirm an. Diese Adresse gibst du im Browser ein, zum Beispiel `http://192.168.178.57`. Oben auf der Seite steht "Greaseweazle Version by FrankyByte" mit der Versionsnummer. Daran erkennst du, dass die Firmware mit dem Laufwerk drauf ist.
 
 Für das echte Laufwerk gibt es den Kasten "Echtes Diskettenlaufwerk (Greaseweazle)". Er hat fünf Auswahlfelder und darunter den Zustand. Jede Änderung gilt sofort, ein Speichern-Knopf ist nicht nötig. Ganz unten auf der Seite, unter dem Bereich "SD-Karte", erscheint eine Bestätigung, zum Beispiel "Floppy Boot OFF".
+
+![Kasten Echtes Diskettenlaufwerk (Greaseweazle) in der Weboberfläche](bilder/web_greaseweazle.jpg)
+
+*Der Kasten in der Weboberfläche mit den fünf Auswahlfeldern.*
 
 Menü und Browser stellen dieselben Werte ein. Was du im Browser änderst, steht beim nächsten Öffnen auch im Menü mit Shift + F12, und umgekehrt. Die Seite fragt den Stand alle 2 Sekunden neu ab. Ein Feld, das du gerade aufgeklappt hast, wird dabei nicht überschrieben.
 
