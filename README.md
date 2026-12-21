@@ -2,7 +2,7 @@
 
 Ein echtes Amiga-Diskettenlaufwerk am NanoMig (Amiga auf dem Tang Nano 20K), angeschlossen über einen Greaseweazle V4.1. Von FrankyByte.
 
-**Version vB9 · BETA** · [Download im Release](https://github.com/FrankyByte/NaNoMigDisk/releases) · YouTube: FrankyByte · [www.franky-net.de](https://franky-net.de)
+**Version vB15 · BETA** · [Download im Release](https://github.com/FrankyByte/NaNoMigDisk/releases) · YouTube: FrankyByte · [www.franky-net.de](https://franky-net.de)
 
 *English summary below.*
 
@@ -12,7 +12,20 @@ Ein echtes Amiga-Diskettenlaufwerk am NanoMig (Amiga auf dem Tang Nano 20K), ang
 
 Die ausführliche Anleitung zu allen Menüs, der Statuszeile und der Weboberfläche steht in **[ANLEITUNG.md](ANLEITUNG.md)**.
 
-> BETA: Die Firmware läuft bei mir am Tang mit einem Pico 2 W auf der MiSTeryShield20k. Disketten erscheinen auf der Workbench, eine HDF bootet weiter. Getestet ist sie bisher nur in diesem Aufbau. Benutzung auf eigene Gefahr, und am besten erst mit einer Diskette ausprobieren, die nicht wichtig ist.
+> BETA: Lesen läuft bei mir am Tang mit einem Pico 2 W auf der MiSTeryShield20k. Disketten erscheinen auf der Workbench, eine HDF bootet weiter. Schreiben und Formatieren sind gerade in Arbeit: Mit vB14 gingen die ersten Spuren beim Formatieren sauber auf die Diskette, danach blieb der Amiga noch stehen. vB15 soll das beheben, ist aber auf echter Hardware noch nicht getestet. Die Varianten für den Micro-USB des Pico und für den BL616 sind ebenfalls noch ungetestet. Benutzung auf eigene Gefahr, und zum Schreiben erst eine Diskette nehmen, die nicht wichtig ist.
+
+## Was ist neu in vB15
+
+Seit vB9 ging es fast nur um das Schreiben. Die wichtigsten Punkte:
+
+- **Schreiben über USB war zu langsam.** Der USB der Companion läuft auf dem Pico in Software (PIO-USB) und schickte nur ein Paket mit 64 Byte pro Millisekunde. Eine Spur braucht aber rund 80 KB in 200 ms. Jeder Schreibvorgang brach deshalb mit "Flux Underflow" ab. Jetzt schickt der Pico mehrere Pakete pro Millisekunde und versucht es sofort erneut, wenn der Greaseweazle kurz "noch nicht bereit" meldet. Die Daten einer Spur werden vorher komplett im Speicher vorbereitet.
+- **Der Amiga blieb beim Formatieren stehen.** Der NanoMig meldet eine SD-Anfrage nur, wenn vorher keine offen war. Kam eine Disketten-Anfrage, während die Festplatte (HDF) gerade las, ging sie verloren. Die Companion schaut jetzt nach jeder Antwort und zusätzlich alle 20 ms selbst nach.
+- **Formatieren geht schneller.** Schreibt der Amiga auf eine Spur, die noch nicht gelesen wurde, landet das direkt im Zwischenspeicher. Ganz beschriebene Spuren gehen ohne vorheriges Lesen auf die Diskette.
+- **Zurückschreiben Spur für Spur.** Will der Amiga zwischendurch etwas, kommt er sofort dran.
+- **Bei einem Schreibfehler bleiben die Daten im Zwischenspeicher**, damit der Amiga keinen Mischmasch aus alten und neuen Blöcken sieht. Die Statuszeile sagt, woran es lag, zum Beispiel "wr err trk 40 (verify)" oder "wr err 40 usb 180k/s".
+- **Anzeige für hängende Anfragen:** Wartet der Kern länger als 2 Sekunden, steht in der Statuszeile "wait …". Das hilft bei der Fehlersuche.
+- **Drei Varianten:** für die USB-Buchsen der Platine, für den eigenen Micro-USB des Pico 2 W und für den BL616 im Tang (ohne Pico). Siehe "Aufspielen".
+- Basis ist jetzt FPGA-Companion v1.4.38. "About" zeigt "v1.4.38-dirty" und darunter "FrankyByte GW vB15".
 
 ## Was es macht
 
@@ -23,19 +36,31 @@ Den NanoMig-Core musst du nicht ändern. Alles steckt in der Companion: Sie lies
 ## Was du brauchst
 
 - Tang Nano 20K mit NanoMig
-- Pico 2 W als Companion, mit USB-Hub (zum Beispiel auf der MiSTeryShield20k)
+- Pico 2 W als Companion, mit USB-Hub (zum Beispiel auf der MiSTeryShield20k). Alternativ der BL616 im Tang, dann mit Hub am USB-C des Tang.
 - Greaseweazle V4.1 mit aktueller Firmware (1.x), gesteckt an den USB-Hub der Companion wie Tastatur und Maus
 - ein Amiga-Laufwerk an einem geraden 34-poligen Kabel. Die Firmware stellt den Greaseweazle dafür selbst auf Shugart-Bus und Laufwerk 0 ein. PC-Laufwerke gehen auch, siehe "Laufwerkstyp".
 - eine eigene 5-V-Versorgung für das Laufwerk. Ein USB-Hub ohne Netzteil reicht für Greaseweazle und Motor nicht.
 
 ## Aufspielen
 
-1. `NaNoMigDisk_vB9_PICO2W.uf2` aus dem [neuesten Release](https://github.com/FrankyByte/NaNoMigDisk/releases) herunterladen.
+Im [neuesten Release](https://github.com/FrankyByte/NaNoMigDisk/releases) gibt es drei Varianten:
+
+| Datei | Für | Greaseweazle, Tastatur, Maus |
+|---|---|---|
+| `NaNoMigDisk_vB15_PICO2W.uf2` | Pico 2 W, der normale Fall | an den USB-Buchsen der Platine (MiSTeryShield20k) |
+| `NaNoMigDisk_vB15_PICO2W_USB.uf2` | Pico 2 W | an einem Hub am Micro-USB des Pico (OTG-Adapter). Die Buchsen der Platine sind dann aus. |
+| `NaNoMigDisk_vB15_BL616_nano20k.bin`, `..._v3923.bin` | BL616 im Tang, ohne Pico | an einem Hub mit Netzteil am USB-C des Tang, Tang mit Strom über den 5-V-Pin. Ohne Weboberfläche. |
+
+Pico 2 W:
+
+1. Die passende .uf2 herunterladen.
 2. Pico 2 W vom Tang abziehen, BOOTSEL gedrückt halten, per USB an den PC stecken, loslassen. Es erscheint das Laufwerk RP2350.
 3. Die .uf2-Datei auf das Laufwerk kopieren. Der Pico startet neu.
-4. Mit Shift + F12 und "About" prüfen: Dort muss "FrankyByte GW vB9" stehen.
+4. Mit Shift + F12 und "About" prüfen: Dort muss "FrankyByte GW vB15" stehen, bei der Micro-USB-Variante "FrankyByte GW vB15 USB".
 
 Mit [EasyTang Flash](https://github.com/FrankyByte/EasyTangFlash) ab Version 2.1 BETA geht es noch einfacher: Im Tab "Pico: Firmware" den Eintrag "Pico 2 W mit NaNoMigDisk" wählen. Das Programm holt die neueste Version von hier und spielt sie auf.
+
+BL616: Ab FPGA-Companion v1.4.38 gehört an 0x0 die Datei `tang_debugger_nano20k_tangdbg-v1.0_full.bin` aus dem [Companion-Release v1.4.38](https://github.com/MiSTle-Dev/FPGA-Companion/releases/tag/v1.4.38) und die Companion an **0x130000** (bis v1.4.37 war es 0x40000). Zum Flashen den Tang mit gedrückter UPDATE-Taste einstecken. Im Geräte-Manager erscheint dann ein neuer COM-Port. Geschrieben wird zum Beispiel mit BLFlashCommand aus dem [Bouffalo SDK](https://github.com/bouffalolab/bouffalo_sdk) und einer `flash.ini` mit diesen beiden Einträgen. EasyTang Flash bekommt dafür in der nächsten Version einen eigenen Knopf "NaNoMigDisk".
 
 Zurück zur normalen Companion kommst du genauso, mit der `fpga_companion_PICO2.uf2` von [MiSTle-Dev/FPGA-Companion](https://github.com/MiSTle-Dev/FPGA-Companion/releases).
 
@@ -63,13 +88,19 @@ Auf dem Pico 2 W läuft die Weboberfläche von Jens aus OWL (aus seinem Projekt 
 
 ## Grenzen
 
-- Geschriebene Spuren gehen etwa eine Sekunde nach dem letzten Zugriff auf die Diskette. Herausnehmen erst, wenn die LED am Laufwerk aus ist.
+- Geschriebene Spuren gehen etwa eine Sekunde nach dem letzten Zugriff auf die Diskette, eine nach der anderen. Herausnehmen erst, wenn die Statuszeile "ready" zeigt und die LED am Laufwerk aus ist.
 - Nur normale AmigaDOS-Disketten (DD, 880 KB). Kopiergeschützte Spiele gehen nicht, weil der Core mit Sektoren arbeitet, nicht mit dem rohen Magnetsignal.
-- Die aktuelle Fassung gibt es nur für den Pico 2 W. Für BL616 und Pico W gibt es ältere Testfassungen ohne die Fehlerbehebungen ab vB4. Die sind hier nicht dabei.
+- Für den Pico W (RP2040) gibt es keine aktuelle Fassung, er hat zu wenig Speicher für die Schreibpuffer.
 - Der Quellcode (Patch gegen FPGA-Companion) kommt in dieses Repository nach.
 
 ## Versionen
 
+- vB15: Nachprüfung offener SD-Anfragen nach Zeit, Anzeige "wait …" für hängende Anfragen, BL616-Variante mit 2-KB-Blöcken beim Senden
+- vB14: Wiederholung nach NAK im selben USB-Frame (Schreiben über PIO-USB geht jetzt), Variante für den Micro-USB des Pico, Basis v1.4.38
+- vB13: Spur wird vor dem Schreiben komplett vorbereitet, bis zu sechs Versuche bei USB-Fehler, Anzeige der USB-Rate
+- vB12: Disketten-Anfragen gingen während direkter HDF-Zugriffe verloren (Hänger beim Formatieren), Fehlergrund in der Statuszeile
+- vB11: Nachprüfung nach jeder Antwort an den Kern, kein Datenverlust nach einem gescheiterten Lesen
+- vB10: Schreiben ohne vorheriges Lesen, Zurückschreiben Spur für Spur, mehrere USB-Pakete pro Frame
 - vB9: NaNoMigDisk-Version unter About und in der Kopfzeile "Floppy Drive vB9", neuer Menüeintrag "IP: ..." mit der IP-Adresse für die Weboberfläche. Der Laufwerkstreiber ist auf dem Stand von vB8.
 - vB8: Vorauslesen, schnellere Kopfbewegung mit automatischem Rückfall, leiser Diskwechsel-Check im Pin-34-Modus
 - vB7: Diskwechsel im Motor-Modus zuerst über den Schreibschutz-Sensor, Motor seltener an
@@ -91,4 +122,8 @@ NaNoMigDisk is a modified FPGA Companion firmware for the Pico 2 W. It turns a r
 
 Open the companion menu with **Shift + F12** (F12 alone opens the core menu, which doesn't have these settings). Settings are in the entry "Floppy Drive (Greaseweazle)" and in the web interface (based on the one by Jens aus OWL): target drive, disk change detection (motor or pin 34), floppy boot on/off, drive type (Amiga, PC twisted, PC straight) and read-ahead. They are stored in `greaseweazle.cfg`.
 
-Install: hold BOOTSEL, plug the Pico 2 W into the PC, copy `NaNoMigDisk_vB9_PICO2W.uf2` from the latest release to the RP2350 drive, or use EasyTang Flash 2.1 BETA (Pico tab, "Pico 2 W with NaNoMigDisk"). Power the floppy drive separately with 5 V. No copy-protected disks. Beta, use at your own risk. Apache-2.0.
+What's new in vB15: writing works over the Pico's PIO-USB now. It used to send only one 64-byte packet per millisecond, too slow for the 80 KB a track needs in 200 ms. The companion now sends several packets per frame and retries NAKed packets at once. A hang while formatting is fixed: the NanoMig raises no SD interrupt for a floppy request that arrives during a direct-mapped HDF transfer, so the companion now also polls every 20 ms. Formatting writes tracks without reading them first, write-back goes track by track, and write errors keep the data in the cache and show the reason. Reading is tested, writing in vB15 is not yet tested on real hardware.
+
+Three variants: `NaNoMigDisk_vB15_PICO2W.uf2` (USB ports of the carrier board), `..._PICO2W_USB.uf2` (hub on the Pico's own micro USB, OTG adapter) and `NaNoMigDisk_vB15_BL616_nano20k(_v3923).bin` for the Tang's BL616 without a Pico (debugger image from FPGA-Companion v1.4.38 at 0x0, companion at 0x130000).
+
+Install on the Pico 2 W: hold BOOTSEL, plug it into the PC, copy the .uf2 to the RP2350 drive, or use EasyTang Flash 2.1 BETA (Pico tab, "Pico 2 W with NaNoMigDisk"). Power the floppy drive separately with 5 V. No copy-protected disks. Beta, use at your own risk. Apache-2.0.

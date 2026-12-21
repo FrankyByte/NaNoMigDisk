@@ -1,6 +1,6 @@
 # NaNoMigDisk: die Menüs
 
-Echtes Diskettenlaufwerk am NanoMig, FPGA-Companion mit Greaseweazle-Erweiterung von FrankyByte, Stand vB9 (Pico 2 W)
+Echtes Diskettenlaufwerk am NanoMig, FPGA-Companion mit Greaseweazle-Erweiterung von FrankyByte, Stand vB15 (Pico 2 W, BL616)
 
 Mit dieser Firmware hängt ein echtes 3,5-Zoll-Laufwerk über einen Greaseweazle V4.1 am NanoMig auf dem Tang Nano 20K. Für den Amiga ist das ein ganz normales Laufwerk: Diskette rein, und das Icon erscheint auf der Workbench. Diese Seite beschreibt alles, was sich dafür einstellen lässt, im Menü auf dem Bildschirm und im Browser.
 
@@ -29,7 +29,7 @@ Zeigt, welche Software läuft. Oben steht die Companion:
 *About mit Companion-Version, NaNoMigDisk-Version und IP-Adresse.*
 
 - Die Versionsnummer der Companion, zum Beispiel `v1.4.37-37-g2fd6c16-dirty`. Das heißt: aufgebaut auf dem Release v1.4.37, 37 Änderungen später, Stand 2fd6c16 des FPGA-Companion-Projekts. "dirty" steht für eigene Änderungen, hier die Greaseweazle-Erweiterung. Diese Nummer bleibt bei allen NaNoMigDisk-Versionen gleich.
-- Darunter die NaNoMigDisk-Version, zum Beispiel "FrankyByte GW vB9". Daran erkennst du, welche Fassung drauf ist. Ältere Fassungen bis vB8 zeigen diese Zeile noch nicht.
+- Darunter die NaNoMigDisk-Version, zum Beispiel "FrankyByte GW vB15", bei der Variante für den Micro-USB des Pico "FrankyByte GW vB15 USB". Daran erkennst du, welche Fassung drauf ist. Ältere Fassungen bis vB8 zeigen diese Zeile noch nicht.
 - Die IP-Adresse der Companion im WLAN, zum Beispiel "IP: 192.168.178.57". Ohne WLAN steht dort "IP: no network".
 - Das Board, für das sie gebaut ist (Pico2, Pico2-W) und die Version des Pico SDK.
 
@@ -57,7 +57,7 @@ Sucht 10 Sekunden lang nach Bluetooth-Geräten. Angenommen werden Joysticks, Gam
 
 ## Die Seite "Floppy Drive"
 
-In der Kopfzeile steht "Floppy Drive" mit der NaNoMigDisk-Version, zum Beispiel "Floppy Drive vB9" (das Bild unten ist noch von vB8). Darunter sind vier Einstellungen und darunter eine Statuszeile. Alle Einstellungen speichert die Companion in der Datei `greaseweazle.cfg` auf der SD-Karte, sie bleiben also nach dem Ausschalten erhalten.
+In der Kopfzeile steht "Floppy Drive" mit der NaNoMigDisk-Version, zum Beispiel "Floppy Drive vB15" (das Bild unten ist noch von vB8). Darunter sind vier Einstellungen und darunter eine Statuszeile. Alle Einstellungen speichert die Companion in der Datei `greaseweazle.cfg` auf der SD-Karte, sie bleiben also nach dem Ausschalten erhalten.
 
 ![Seite Floppy Drive mit Drive DF0, Disk change Motor, Floppy Boot ON, Drive type PC (straight)](bilder/menue_floppy_drive.png)
 
@@ -135,7 +135,11 @@ Die unterste Zeile zeigt, was gerade passiert:
 | DF0: ready | Alles fertig, das Laufwerk wartet |
 | DF0: writing track 40 | Geänderte Spur wird auf die Diskette geschrieben |
 | DF0: write protected! | Der Amiga hat geschrieben, die Diskette ist aber schreibgeschützt |
-| DF0: write error trk 40 | Die Spur ließ sich auch nach drei Versuchen nicht fehlerfrei schreiben |
+| DF0: wr err trk 40 (verify) | Die Spur wurde geschrieben, ließ sich aber auch nach drei Versuchen nicht fehlerfrei zurücklesen. Oft eine schwache Stelle auf der Diskette |
+| DF0: wr err 40 usb 180k/s | Die Daten kamen nicht schnell genug zum Greaseweazle (Flux Underflow), dahinter die gemessene Rate. Gebraucht werden etwa 300 KB/s |
+| DF0: wr err trk 40 (gw) | Der Greaseweazle hat beim Schreiben einen anderen Fehler gemeldet |
+| DF0: wr err trk 40 (seek) | Der Kopf hat die Spur nicht gefunden |
+| wait 01/440 q | Der Kern wartet seit mehr als 2 Sekunden auf eine Antwort: Laufwerks-Bits, Sektor, "q" = liegt beim Greaseweazle-Teil, "-" = dort nicht angekommen. Bitte mit Foto melden |
 | Off | Laufwerk ausgeschaltet |
 | Off (image mounted) | Im Kern-Menü wurde eine ADF für dieses Laufwerk eingelegt |
 | Out of memory | Zu wenig Speicher für die Puffer |
@@ -201,6 +205,8 @@ Die übrigen Teile der Seite (Hochladen, Ordner, Reset) stammen von Jens und fun
 - Lässt sich ein Sektor auch nach vier Versuchen nicht lesen, bekommt der Amiga an dieser Stelle Nullen. Einen Lesefehler wie am echten Amiga gibt es nicht, weil der NanoMig die Prüfsummen der Sektoren selbst erzeugt.
 - Geschriebene Spuren gehen etwa eine Sekunde nach dem letzten Zugriff auf die Diskette. Herausnehmen erst, wenn die LED am Laufwerk aus ist.
 - Bei einer schreibgeschützten Diskette verwirft die Companion Änderungen und meldet "write protected!". AmigaDOS selbst bekommt davon nichts mit.
+- Schlägt das Schreiben einer Spur fehl, behält die Companion die Daten im Zwischenspeicher. Der Amiga sieht weiter seine eigenen Daten, auf der Diskette steht an dieser Stelle aber noch der alte Stand. Ändert der Amiga die Spur noch einmal, versucht die Companion es erneut.
+- Den BL616 im Tang gibt es ohne Weboberfläche und ohne Bluetooth. Vorauslesen ist dort fest an.
 - Der Kopf bewegt sich mit 4 ms pro Spur. Commodore gibt für 3,5-Zoll-Laufwerke 3 ms an, 4 ms lassen etwas Luft. Verliert ein Laufwerk trotzdem Schritte, schaltet die Companion von selbst auf die 10 ms der Greaseweazle-Firmware zurück.
 - Das Laufwerk braucht Strom. Ein USB-Hub ohne eigenes Netzteil reicht meist nicht für Greaseweazle und Motor zusammen.
 
