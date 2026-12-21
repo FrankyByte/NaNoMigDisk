@@ -2,7 +2,7 @@
 
 Ein echtes Amiga-Diskettenlaufwerk am NanoMig (Amiga auf dem Tang Nano 20K), angeschlossen über einen Greaseweazle V4.1. Von FrankyByte.
 
-**Version vB8 · BETA** · [Download im Release](https://github.com/FrankyByte/NaNoMigDisk/releases) · YouTube: FrankyByte · [www.franky-net.de](https://franky-net.de)
+**Version vB9 · BETA** · [Download im Release](https://github.com/FrankyByte/NaNoMigDisk/releases) · YouTube: FrankyByte · [www.franky-net.de](https://franky-net.de)
 
 *English summary below.*
 
@@ -30,11 +30,12 @@ Den NanoMig-Core musst du nicht ändern. Alles steckt in der Companion: Sie lies
 
 ## Aufspielen
 
-1. `NaNoMigDisk_vB8_PICO2W.uf2` aus dem Release herunterladen.
+1. `NaNoMigDisk_vB9_PICO2W.uf2` aus dem [neuesten Release](https://github.com/FrankyByte/NaNoMigDisk/releases) herunterladen.
 2. Pico 2 W vom Tang abziehen, BOOTSEL gedrückt halten, per USB an den PC stecken, loslassen. Es erscheint das Laufwerk RP2350.
 3. Die .uf2-Datei auf das Laufwerk kopieren. Der Pico startet neu.
+4. Mit Shift + F12 und "About" prüfen: Dort muss "FrankyByte GW vB9" stehen.
 
-Mit [EasyTang Flash](https://github.com/FrankyByte/EasyTangFlash) geht das im Tab "Pico: Firmware" über "eigene .uf2 ...".
+Mit [EasyTang Flash](https://github.com/FrankyByte/EasyTangFlash) ab Version 2.1 BETA geht es noch einfacher: Im Tab "Pico: Firmware" den Eintrag "Pico 2 W mit NaNoMigDisk" wählen. Das Programm holt die neueste Version von hier und spielt sie auf.
 
 Zurück zur normalen Companion kommst du genauso, mit der `fpga_companion_PICO2.uf2` von [MiSTle-Dev/FPGA-Companion](https://github.com/MiSTle-Dev/FPGA-Companion/releases).
 
@@ -58,7 +59,7 @@ Den Kopf bewegt die Firmware mit 4 ms pro Spur, der Greaseweazle selbst ist ab W
 
 ## Weboberfläche
 
-Auf dem Pico 2 W läuft die Weboberfläche von Jens aus OWL (aus seinem Projekt [tastatur-amiga](https://github.com/Jensausowl/tastatur-amiga)). Die IP-Adresse steht im Companion-Menü (Shift + F12) im Eintrag "IP: ..." (ab vB9), die gibst du im Browser ein. In der Kopfzeile steht "Greaseweazle Version by FrankyByte vB8". Im Kasten "Echtes Diskettenlaufwerk (Greaseweazle)" stellst du dieselben Werte ein wie im Menü, dazu das Vorauslesen. Über "Laden" bei `greaseweazle.adf` bekommst du nebenbei eine ADF-Kopie der Diskette.
+Auf dem Pico 2 W läuft die Weboberfläche von Jens aus OWL (aus seinem Projekt [tastatur-amiga](https://github.com/Jensausowl/tastatur-amiga)). Die IP-Adresse steht im Companion-Menü (Shift + F12) im Eintrag "IP: ...", die gibst du im Browser ein. In der Kopfzeile steht "Greaseweazle Version by FrankyByte" mit der Versionsnummer. Im Kasten "Echtes Diskettenlaufwerk (Greaseweazle)" stellst du dieselben Werte ein wie im Menü, dazu das Vorauslesen. Über "Laden" bei `greaseweazle.adf` bekommst du nebenbei eine ADF-Kopie der Diskette.
 
 ## Grenzen
 
@@ -69,6 +70,7 @@ Auf dem Pico 2 W läuft die Weboberfläche von Jens aus OWL (aus seinem Projekt 
 
 ## Versionen
 
+- vB9: NaNoMigDisk-Version unter About und in der Kopfzeile "Floppy Drive vB9", neuer Menüeintrag "IP: ..." mit der IP-Adresse für die Weboberfläche. Der Laufwerkstreiber ist auf dem Stand von vB8.
 - vB8: Vorauslesen, schnellere Kopfbewegung mit automatischem Rückfall, leiser Diskwechsel-Check im Pin-34-Modus
 - vB7: Diskwechsel im Motor-Modus zuerst über den Schreibschutz-Sensor, Motor seltener an
 - vB6: Weboberfläche, Floppy Boot ON/OFF, Laufwerkstyp. Behoben: "Out of memory", HDF bootete nicht, Spurdaten konnten in eine eingelegte ADF geschrieben werden
@@ -89,4 +91,4 @@ NaNoMigDisk is a modified FPGA Companion firmware for the Pico 2 W. It turns a r
 
 Open the companion menu with **Shift + F12** (F12 alone opens the core menu, which doesn't have these settings). Settings are in the entry "Floppy Drive (Greaseweazle)" and in the web interface (based on the one by Jens aus OWL): target drive, disk change detection (motor or pin 34), floppy boot on/off, drive type (Amiga, PC twisted, PC straight) and read-ahead. They are stored in `greaseweazle.cfg`.
 
-Install: hold BOOTSEL, plug the Pico 2 W into the PC, copy the .uf2 to the RP2350 drive. Power the floppy drive separately with 5 V. No copy-protected disks. Beta, use at your own risk. Apache-2.0.
+Install: hold BOOTSEL, plug the Pico 2 W into the PC, copy `NaNoMigDisk_vB9_PICO2W.uf2` from the latest release to the RP2350 drive, or use EasyTang Flash 2.1 BETA (Pico tab, "Pico 2 W with NaNoMigDisk"). Power the floppy drive separately with 5 V. No copy-protected disks. Beta, use at your own risk. Apache-2.0.
